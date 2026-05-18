@@ -17,7 +17,7 @@ from pathlib import Path
 import webview
 
 from config import APP_NAME, CONFIG_DIR, DB_PATH, get_config, save_default_config
-from dashboard_data import get_dashboard_payload, get_session_detail
+from dashboard_data import get_dashboard_payload, get_project_digest, get_session_detail
 from file_browser import get_directory_tree, read_file_content
 from indexer import init_db, run_index
 from terminal_opener import open_session
@@ -364,6 +364,12 @@ class ConversationAPI:
     def get_dashboard_payload(self, project_path="all", range_key="30d", month=None):
         conn = self._get_conn()
         payload = get_dashboard_payload(conn, project_path=project_path, range_key=range_key, month=month)
+        conn.close()
+        return payload
+
+    def get_project_digest(self, project_path=None):
+        conn = self._get_conn()
+        payload = get_project_digest(conn, project_path=project_path)
         conn.close()
         return payload
 

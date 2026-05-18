@@ -205,6 +205,250 @@ select {
   margin-left: 6px;
 }
 
+/* ---- Project digest ---- */
+
+.subview-toggle {
+  display: inline-flex;
+  background: rgba(6, 24, 69, 0.55);
+  border: 1px solid rgba(229, 246, 255, 0.12);
+  border-radius: 999px;
+  padding: 3px;
+}
+
+.subview-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background var(--transition), color var(--transition);
+}
+
+.subview-btn:hover {
+  color: var(--text-bright);
+}
+
+.subview-btn.active {
+  background: linear-gradient(135deg, rgba(249, 115, 22, 0.22), rgba(217, 119, 87, 0.30));
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(249, 115, 22, 0.4);
+}
+
+.digest-hero {
+  position: relative;
+  margin-bottom: 18px;
+  padding: 18px 22px;
+  background:
+    radial-gradient(120% 220% at 0% 0%, rgba(249, 115, 22, 0.16) 0%, transparent 55%),
+    linear-gradient(180deg, rgba(229, 246, 255, 0.04) 0%, rgba(6, 24, 69, 0.55) 100%);
+  border: 1px solid rgba(229, 246, 255, 0.10);
+  border-radius: 18px;
+}
+
+.digest-trend-chip {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 600;
+  margin-bottom: 14px;
+  border: 1px solid rgba(229, 246, 255, 0.14);
+  background: rgba(229, 246, 255, 0.06);
+  color: var(--text-bright);
+}
+
+.digest-trend-chip.trend-picking-up {
+  background: rgba(74, 222, 128, 0.14);
+  border-color: rgba(74, 222, 128, 0.45);
+  color: #b9f6c8;
+}
+
+.digest-trend-chip.trend-winding-down {
+  background: rgba(244, 114, 91, 0.14);
+  border-color: rgba(244, 114, 91, 0.45);
+  color: #ffd6cc;
+}
+
+.digest-trend-chip.trend-steady {
+  background: rgba(125, 211, 252, 0.14);
+  border-color: rgba(125, 211, 252, 0.4);
+  color: #d6efff;
+}
+
+.digest-trend-chip.trend-new {
+  background: rgba(249, 115, 22, 0.18);
+  border-color: rgba(249, 115, 22, 0.45);
+  color: #ffe1cc;
+}
+
+.digest-trend-chip.trend-dormant {
+  background: rgba(148, 163, 184, 0.14);
+  border-color: rgba(148, 163, 184, 0.4);
+  color: #d3dbe6;
+}
+
+.digest-hero-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 14px 22px;
+}
+
+.digest-stat-value {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-bright);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.digest-stat-value.digest-stat-date {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.digest-stat-label {
+  margin-top: 4px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.digest-stat-delta {
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.digest-timeline {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 100px;
+  padding: 8px 0;
+}
+
+.digest-timeline-bar {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+}
+
+.digest-timeline-fill {
+  width: 100%;
+  background: linear-gradient(180deg, rgba(249, 115, 22, 0.85) 0%, rgba(249, 115, 22, 0.45) 100%);
+  border-radius: 2px 2px 0 0;
+  min-height: 0;
+  transition: background var(--transition);
+}
+
+.digest-timeline-bar:hover .digest-timeline-fill {
+  background: linear-gradient(180deg, rgba(249, 115, 22, 1) 0%, rgba(249, 115, 22, 0.6) 100%);
+}
+
+.digest-timeline-axis {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10.5px;
+  color: var(--text-dim);
+  margin-top: 4px;
+}
+
+.digest-topic-cloud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: baseline;
+  padding: 6px 0;
+}
+
+.digest-topic-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(229, 246, 255, 0.05);
+  border: 1px solid rgba(229, 246, 255, 0.12);
+  color: var(--text-bright);
+  line-height: 1.2;
+  transition: background var(--transition), border-color var(--transition);
+}
+
+.digest-topic-chip:hover {
+  background: rgba(249, 115, 22, 0.10);
+  border-color: rgba(249, 115, 22, 0.40);
+}
+
+.digest-topic-count {
+  font-size: 0.65rem;
+  color: var(--text-dim);
+}
+
+.digest-recent-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.digest-recent-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  padding: 10px 14px;
+  background: rgba(229, 246, 255, 0.03);
+  border: 1px solid rgba(229, 246, 255, 0.07);
+  border-radius: 12px;
+  color: var(--text-bright);
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--transition), border-color var(--transition), transform var(--transition);
+}
+
+.digest-recent-row:hover {
+  background: rgba(249, 115, 22, 0.06);
+  border-color: rgba(249, 115, 22, 0.35);
+  transform: translateY(-1px);
+}
+
+.digest-recent-main {
+  min-width: 0;
+  flex: 1;
+}
+
+.digest-recent-title {
+  font-size: 13px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.digest-recent-meta {
+  margin-top: 3px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.digest-recent-model {
+  flex-shrink: 0;
+  font-size: 11px;
+  color: var(--text-dim);
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(229, 246, 255, 0.05);
+  border: 1px solid rgba(229, 246, 255, 0.10);
+}
+
 .toolbar-select,
 .toolbar-btn {
   border: 1px solid rgba(229, 246, 255, 0.14);
@@ -1422,6 +1666,8 @@ const state = {
   filePanelOpen: false,
   selectedFilePath: null,
   view: 'dashboard',
+  mainSubView: 'digest',
+  projectDigest: null,
   searchTimer: null,
   dashboardRange: '30d',
   dashboardMonth: null,
@@ -1535,6 +1781,9 @@ function loadUiState() {
     if (['newest', 'oldest'].includes(saved.transcriptOrder)) {
       state.transcriptOrder = saved.transcriptOrder;
     }
+    if (['digest', 'overview'].includes(saved.mainSubView)) {
+      state.mainSubView = saved.mainSubView;
+    }
     if (Array.isArray(saved.expandedProjectPaths)) {
       state.expandedProjectPaths = new Set(saved.expandedProjectPaths);
     }
@@ -1552,6 +1801,7 @@ function persistUiState() {
       selectedProject: state.selectedProject,
       transcriptOrder: state.transcriptOrder,
       expandedProjectPaths: Array.from(state.expandedProjectPaths),
+      mainSubView: state.mainSubView,
     }));
   } catch (_error) {
     // Ignore storage failures in private browsing or locked-down environments.
@@ -1651,6 +1901,7 @@ async function init() {
     loadProjects(),
     loadConversations(),
     loadDashboard(),
+    loadProjectDigest(),
     updateStatusbar(),
   ]);
   renderMainPanel();
@@ -1768,6 +2019,17 @@ async function loadDashboard() {
   }
 }
 
+async function loadProjectDigest() {
+  if (state.selectedProject === 'all') {
+    state.projectDigest = null;
+    return;
+  }
+  state.projectDigest = await callApi('get_project_digest', state.selectedProject);
+  if (state.view === 'dashboard') {
+    renderMainPanel();
+  }
+}
+
 async function loadConversationDetail(sessionId) {
   state.selectedConversationId = sessionId;
   state.view = 'detail';
@@ -1804,11 +2066,15 @@ function renderProjects() {
       state.selectedConversationId = null;
       state.selectedConversationDetail = null;
       state.view = 'dashboard';
+      state.projectDigest = null;
       ensureExpandedForPath(state.selectedProject);
       persistUiState();
       renderProjects();
-      await loadConversations();
-      await loadDashboard();
+      await Promise.all([
+        loadConversations(),
+        loadDashboard(),
+        loadProjectDigest(),
+      ]);
       renderMainPanel();
     });
   });
@@ -1961,6 +2227,14 @@ function renderConversationList() {
 function renderMainPanel() {
   if (state.view === 'detail' && state.selectedConversationDetail) {
     renderConversationDetail();
+    return;
+  }
+  if (
+    state.view === 'dashboard'
+    && state.selectedProject !== 'all'
+    && state.mainSubView === 'digest'
+  ) {
+    renderProjectDigest();
     return;
   }
   renderDashboard();
@@ -2408,6 +2682,210 @@ function renderSessionsTable(rows) {
           `).join('')}
         </tbody>
       </table>
+    </div>
+  `;
+}
+
+function renderProjectDigest() {
+  document.getElementById('overviewBtn').classList.add('active');
+  const digest = state.projectDigest;
+  const projectName = relativeProjectName(state.selectedProject);
+
+  const subviewToggle = `
+    <div class="subview-toggle">
+      <button class="subview-btn ${state.mainSubView === 'digest' ? 'active' : ''}" data-subview="digest">Digest</button>
+      <button class="subview-btn ${state.mainSubView === 'overview' ? 'active' : ''}" data-subview="overview">Usage overview</button>
+    </div>
+  `;
+
+  if (!digest) {
+    setMainHeader(`Project digest — ${projectName}`, 'Loading project activity…', subviewToggle);
+    document.getElementById('mainContent').innerHTML = renderLoadingState();
+    bindSubviewToggle();
+    return;
+  }
+
+  if (digest.unavailable) {
+    setMainHeader('Project digest', digest.reason || 'Not available', subviewToggle);
+    document.getElementById('mainContent').innerHTML = `
+      <div class="empty-state"><div class="empty-shell">
+        <div class="empty-title">No digest for this scope</div>
+        <div class="empty-copy">${escHtml(digest.reason || 'Select a single project to see a digest.')}</div>
+      </div></div>
+    `;
+    bindSubviewToggle();
+    return;
+  }
+
+  if (digest.empty) {
+    setMainHeader(`Project digest — ${projectName}`, 'No indexed sessions yet for this project.', subviewToggle);
+    document.getElementById('mainContent').innerHTML = `
+      <div class="empty-state"><div class="empty-shell">
+        <div class="empty-title">Nothing indexed here yet</div>
+        <div class="empty-copy">Once Claude Code records a session in this project, it will appear in this digest.</div>
+      </div></div>
+    `;
+    bindSubviewToggle();
+    return;
+  }
+
+  const summary = digest.summary || {};
+  const trend = summary.trend || 'steady';
+  const trendCopy = {
+    'picking up': 'More activity than the prior week',
+    'winding down': 'Less activity than the prior week',
+    'steady': 'Activity is steady week over week',
+    'new': 'New or single-session project',
+    'dormant': 'No activity in the last two weeks',
+  }[trend] || trend;
+
+  const firstSeen = summary.first_seen ? formatDate(summary.first_seen) : '—';
+  const lastSeen = summary.last_seen ? formatDate(summary.last_seen) : '—';
+
+  setMainHeader(
+    `Project digest — ${projectName}`,
+    `${trendCopy} · ${summary.total_sessions.toLocaleString()} sessions · ${summary.active_days.toLocaleString()} active days`,
+    subviewToggle,
+  );
+
+  document.getElementById('mainContent').innerHTML = `
+    <section class="digest-hero">
+      <div class="digest-trend-chip trend-${escHtml(trend.replace(/\s+/g, '-'))}">${escHtml(trend)}</div>
+      <div class="digest-hero-grid">
+        <div class="digest-stat">
+          <div class="digest-stat-value">${summary.total_sessions.toLocaleString()}</div>
+          <div class="digest-stat-label">Total sessions</div>
+        </div>
+        <div class="digest-stat">
+          <div class="digest-stat-value">${summary.sessions_last_7d.toLocaleString()}</div>
+          <div class="digest-stat-label">Sessions last 7 days</div>
+          <div class="digest-stat-delta">prev 7 days: ${summary.sessions_prev_7d.toLocaleString()}</div>
+        </div>
+        <div class="digest-stat">
+          <div class="digest-stat-value">${summary.active_days.toLocaleString()}</div>
+          <div class="digest-stat-label">Active days</div>
+        </div>
+        <div class="digest-stat">
+          <div class="digest-stat-value">${formatTokens(summary.total_tokens)}</div>
+          <div class="digest-stat-label">Total tokens</div>
+          <div class="digest-stat-delta">${formatMoney(summary.total_cost)}</div>
+        </div>
+        <div class="digest-stat">
+          <div class="digest-stat-value digest-stat-date">${escHtml(firstSeen)}</div>
+          <div class="digest-stat-label">First seen</div>
+        </div>
+        <div class="digest-stat">
+          <div class="digest-stat-value digest-stat-date">${escHtml(lastSeen)}</div>
+          <div class="digest-stat-label">Last seen</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-grid">
+      <div class="surface-card span-7">
+        <div class="surface-card-header">
+          <div class="surface-card-title">Activity timeline</div>
+          <div class="surface-card-subtitle">Sessions per day for the last ${digest.timeline.length} days</div>
+        </div>
+        ${renderDigestTimeline(digest.timeline)}
+      </div>
+      <div class="surface-card span-5">
+        <div class="surface-card-header">
+          <div class="surface-card-title">Dominant topics</div>
+          <div class="surface-card-subtitle">Keywords from titles &amp; excerpts (recent sessions)</div>
+        </div>
+        ${renderDigestTopics(digest.topics)}
+      </div>
+      <div class="surface-card span-12">
+        <div class="surface-card-header">
+          <div class="surface-card-title">Recently worked on</div>
+          <div class="surface-card-subtitle">Latest ${digest.recent_sessions.length} sessions in this project</div>
+        </div>
+        ${renderDigestRecent(digest.recent_sessions)}
+      </div>
+    </section>
+  `;
+
+  bindSubviewToggle();
+
+  document.querySelectorAll('[data-digest-session]').forEach((element) => {
+    element.addEventListener('click', () => {
+      loadConversationDetail(element.dataset.digestSession);
+    });
+  });
+}
+
+function bindSubviewToggle() {
+  document.querySelectorAll('.subview-btn').forEach((button) => {
+    button.addEventListener('click', () => {
+      const target = button.dataset.subview;
+      if (!target || target === state.mainSubView) return;
+      state.mainSubView = target;
+      persistUiState();
+      renderMainPanel();
+    });
+  });
+}
+
+function renderDigestTimeline(timeline) {
+  if (!timeline || !timeline.length) {
+    return '<div class="chart-caption">No timeline data.</div>';
+  }
+  const maxCount = timeline.reduce((max, point) => Math.max(max, point.session_count), 0);
+  if (maxCount === 0) {
+    return '<div class="chart-caption">No sessions in this window.</div>';
+  }
+  return `
+    <div class="digest-timeline">
+      ${timeline.map((point) => {
+        const heightPct = Math.max((point.session_count / maxCount) * 100, point.session_count > 0 ? 6 : 0);
+        const tooltip = `${formatDate(point.date)} — ${point.session_count} session${point.session_count === 1 ? '' : 's'}, ${formatTokens(point.tokens)} tokens`;
+        return `<div class="digest-timeline-bar" title="${escHtml(tooltip)}"><div class="digest-timeline-fill" style="height: ${heightPct.toFixed(1)}%"></div></div>`;
+      }).join('')}
+    </div>
+    <div class="digest-timeline-axis">
+      <span>${escHtml(formatDate(timeline[0].date))}</span>
+      <span>${escHtml(formatDate(timeline[timeline.length - 1].date))}</span>
+    </div>
+  `;
+}
+
+function renderDigestTopics(topics) {
+  if (!topics || !topics.length) {
+    return '<div class="chart-caption">Not enough text to extract topics yet.</div>';
+  }
+  const maxCount = topics.reduce((max, topic) => Math.max(max, topic.count), 1);
+  return `
+    <div class="digest-topic-cloud">
+      ${topics.map((topic) => {
+        const weight = topic.count / maxCount;
+        const fontSize = (0.85 + weight * 0.6).toFixed(2);
+        return `<span class="digest-topic-chip" style="font-size: ${fontSize}rem" title="${escHtml(topic.count + ' occurrences')}">${escHtml(topic.term)}<span class="digest-topic-count">${topic.count}</span></span>`;
+      }).join('')}
+    </div>
+  `;
+}
+
+function renderDigestRecent(sessions) {
+  if (!sessions || !sessions.length) {
+    return '<div class="chart-caption">No recent sessions.</div>';
+  }
+  return `
+    <div class="digest-recent-list">
+      ${sessions.map((session) => `
+        <button class="digest-recent-row" data-digest-session="${escHtml(session.session_id)}">
+          <div class="digest-recent-main">
+            <div class="digest-recent-title">${escHtml(session.title || '(untitled)')}</div>
+            <div class="digest-recent-meta">
+              ${escHtml(formatDate(session.last_message_at || session.updated_at))}
+              · ${Number(session.message_count || 0).toLocaleString()} msg
+              · ${formatTokens(session.total_tokens)} tok
+              · ${formatMoney(session.estimated_cost_usd)}
+            </div>
+          </div>
+          <div class="digest-recent-model">${escHtml(session.model_display || 'Unknown')}</div>
+        </button>
+      `).join('')}
     </div>
   `;
 }
