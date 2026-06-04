@@ -1470,6 +1470,63 @@ tbody tr:hover {
   font-size: 11px;
 }
 
+#statusDb.ok { color: rgba(74, 222, 128, 0.85); }
+#statusDb.error { color: #ffd6cc; }
+
+.db-status-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 16px;
+  background: linear-gradient(90deg, rgba(118, 33, 22, 0.85), rgba(166, 47, 30, 0.75));
+  border-top: 1px solid rgba(244, 114, 91, 0.45);
+  border-bottom: 1px solid rgba(244, 114, 91, 0.25);
+  color: #ffd6cc;
+  font-size: 12px;
+}
+
+.db-status-banner.hidden { display: none; }
+
+.db-status-message {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.db-status-icon {
+  font-size: 16px;
+  color: #ffae9b;
+}
+
+.db-status-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.db-status-btn {
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #ffe4dc;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 11px;
+  cursor: pointer;
+  transition: background var(--transition);
+}
+
+.db-status-btn:hover { background: rgba(0, 0, 0, 0.45); }
+
+.db-status-btn.primary {
+  background: rgba(249, 115, 22, 0.85);
+  border-color: rgba(249, 115, 22, 0.95);
+  color: #1a0a04;
+  font-weight: 600;
+}
+
+.db-status-btn.primary:hover { background: rgba(249, 115, 22, 1); }
+
 .statusbar-group {
   display: flex;
   align-items: center;
@@ -1626,6 +1683,17 @@ tbody tr:hover {
     </aside>
   </div>
 
+  <div class="db-status-banner hidden" id="dbStatusBanner">
+    <div class="db-status-message">
+      <span class="db-status-icon">⚠</span>
+      <span id="dbStatusText"></span>
+    </div>
+    <div class="db-status-actions">
+      <button class="db-status-btn" id="dbStatusRecheckBtn">Recheck</button>
+      <button class="db-status-btn primary" id="dbStatusReindexBtn">Rebuild index</button>
+    </div>
+  </div>
+
   <div class="statusbar">
     <div class="statusbar-group">
       <span id="statusSessions">Loading sessions...</span>
@@ -1633,6 +1701,7 @@ tbody tr:hover {
       <span id="statusCost"></span>
     </div>
     <div class="statusbar-group">
+      <span id="statusDb"></span>
       <span id="statusLastIndexed"></span>
       <span id="statusTerminal"></span>
     </div>
@@ -1769,7 +1838,7 @@ function loadUiState() {
     } else if (['relevance', 'newest', 'oldest', 'tokens', 'cost', 'messages', 'title'].includes(saved.sort)) {
       state.sort = saved.sort;
     }
-    if (['7d', '30d', '90d', 'month'].includes(saved.dashboardRange)) {
+    if (['7d', '30d', '90d', 'all', 'month'].includes(saved.dashboardRange)) {
       state.dashboardRange = saved.dashboardRange;
     }
     if (typeof saved.dashboardMonth === 'string' || saved.dashboardMonth === null) {
@@ -1919,6 +1988,8 @@ function bindEvents() {
   document.getElementById('filesBtn').addEventListener('click', toggleFilePanel);
   document.getElementById('closeFilesBtn').addEventListener('click', toggleFilePanel);
   document.getElementById('reindexBtn').addEventListener('click', reindexData);
+  document.getElementById('dbStatusRecheckBtn').addEventListener('click', recheckDbStatus);
+  document.getElementById('dbStatusReindexBtn').addEventListener('click', reindexData);
 
   document.getElementById('searchInput').addEventListener('input', (event) => {
     clearTimeout(state.searchTimer);
@@ -2051,6 +2122,26 @@ async function updateStatusbar() {
   document.getElementById('statusLastIndexed').textContent = `Last indexed: ${stats.last_indexed === 'never' ? 'never' : formatDateTime(stats.last_indexed)}`;
   document.getElementById('statusTerminal').textContent = `Resume terminal: ${terminal}`;
   document.getElementById('toolbarTitle').textContent = `Claude Code Session Dashboard · ${Number(stats.total_conversations || 0).toLocaleString()} sessions`;
+  renderDbStatus(stats.db_status || {ok: true, message: 'unknown'});
+}
+
+function renderDbStatus(status) {
+  const statusEl = document.getElementById('statusDb');
+  const banner = document.getElementById('dbStatusBanner');
+  const text = document.getElementById('dbStatusText');
+  if (!statusEl || !banner || !text) return;
+  if (status.ok) {
+    statusEl.className = 'ok';
+    statusEl.textContent = 'DB: ok';
+    banner.classList.add('hidden');
+    text.textContent = '';
+  } else {
+    statusEl.className = 'error';
+    statusEl.textContent = 'DB: corrupt';
+    banner.classList.remove('hidden');
+    const checked = status.checked_at ? ` (checked ${formatDateTime(status.checked_at)})` : '';
+    text.textContent = `Database integrity check failed: ${status.message || 'unknown error'}${checked}. Rebuild the index from your Claude Code sessions to fix.`;
+  }
 }
 
 function renderProjects() {
@@ -2290,6 +2381,7 @@ function renderDashboard() {
             <option value="7d" ${state.dashboardRange === '7d' ? 'selected' : ''}>Last 7 days</option>
             <option value="30d" ${state.dashboardRange === '30d' ? 'selected' : ''}>Last 30 days</option>
             <option value="90d" ${state.dashboardRange === '90d' ? 'selected' : ''}>Last 90 days</option>
+            <option value="all" ${state.dashboardRange === 'all' ? 'selected' : ''}>All time</option>
             <option value="month" ${state.dashboardRange === 'month' ? 'selected' : ''}>Specific month</option>
           </select>
         </div>
@@ -3234,9 +3326,17 @@ async function reindexData() {
     loadProjects(),
     loadConversations(),
     loadDashboard(),
+    loadProjectDigest(),
     updateStatusbar(),
   ]);
   showToast('Index refreshed', 'success');
+}
+
+async function recheckDbStatus() {
+  showToast('Running integrity check...');
+  const status = await callApi('recheck_db_integrity');
+  renderDbStatus(status);
+  showToast(status.ok ? 'Database integrity: ok' : 'Integrity check failed', status.ok ? 'success' : '');
 }
 
 function showToast(message, variant = '') {

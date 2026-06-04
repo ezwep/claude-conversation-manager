@@ -12,14 +12,19 @@ import sqlite3
 import shutil
 import subprocess
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
+
+
+def _utcnow_iso() -> str:
+    return datetime.now(timezone.utc).isoformat()
 
 import webview
 
 from config import APP_NAME, CONFIG_DIR, DB_PATH, get_config, save_default_config
 from dashboard_data import get_dashboard_payload, get_project_digest, get_session_detail
 from file_browser import get_directory_tree, read_file_content
-from indexer import init_db, run_index
+from indexer import check_db_integrity, init_db, run_index
 from terminal_opener import open_session
 
 
@@ -30,14 +35,33 @@ class ConversationAPI:
         self.db_path = str(DB_PATH)
         self.config = get_config()
         self._db_ready = False
+        self._db_status: dict = {"ok": True, "message": "unchecked", "checked_at": None}
         self._ensure_db()
 
     def _ensure_db(self):
         if self._db_ready:
             return
         conn = init_db(self.db_path)
+        ok, message = check_db_integrity(conn)
         conn.close()
+        self._db_status = {
+            "ok": ok,
+            "message": message,
+            "checked_at": _utcnow_iso(),
+        }
         self._db_ready = True
+
+    def recheck_db_integrity(self) -> dict:
+        """Force a fresh integrity check; exposed to the UI."""
+        conn = self._get_conn()
+        ok, message = check_db_integrity(conn)
+        conn.close()
+        self._db_status = {
+            "ok": ok,
+            "message": message,
+            "checked_at": _utcnow_iso(),
+        }
+        return dict(self._db_status)
 
     def _get_conn(self):
         self._ensure_db()
@@ -374,23 +398,39 @@ class ConversationAPI:
         return payload
 
     def get_stats(self):
-        conn = self._get_conn()
         projects_dir = Path(self.config.get("claude_projects_dir", "")).expanduser()
-        stats = {
-            "total_conversations": conn.execute("SELECT COUNT(*) FROM conversations").fetchone()[0],
-            "total_messages": conn.execute("SELECT COUNT(*) FROM messages").fetchone()[0],
-            "total_tokens": conn.execute("SELECT COALESCE(SUM(total_tokens), 0) FROM conversations").fetchone()[0],
-            "estimated_cost_usd": round(
-                conn.execute("SELECT COALESCE(SUM(estimated_cost_usd), 0) FROM conversations").fetchone()[0] or 0.0,
-                2,
-            ),
+        base_stats: dict = {
+            "total_conversations": 0,
+            "total_messages": 0,
+            "total_tokens": 0,
+            "estimated_cost_usd": 0.0,
             "db_size_mb": round(os.path.getsize(self.db_path) / 1024 / 1024, 1) if Path(self.db_path).exists() else 0,
-            "last_indexed": conn.execute("SELECT MAX(indexed_at) FROM conversations").fetchone()[0] or "never",
+            "last_indexed": "never",
             "projects_dir": str(projects_dir),
             "projects_dir_exists": projects_dir.exists(),
+            "db_status": dict(self._db_status),
         }
-        conn.close()
-        return stats
+        try:
+            conn = self._get_conn()
+            base_stats.update({
+                "total_conversations": conn.execute("SELECT COUNT(*) FROM conversations").fetchone()[0],
+                "total_messages": conn.execute("SELECT COUNT(*) FROM messages").fetchone()[0],
+                "total_tokens": conn.execute("SELECT COALESCE(SUM(total_tokens), 0) FROM conversations").fetchone()[0],
+                "estimated_cost_usd": round(
+                    conn.execute("SELECT COALESCE(SUM(estimated_cost_usd), 0) FROM conversations").fetchone()[0] or 0.0,
+                    2,
+                ),
+                "last_indexed": conn.execute("SELECT MAX(indexed_at) FROM conversations").fetchone()[0] or "never",
+            })
+            conn.close()
+        except sqlite3.DatabaseError as exc:
+            self._db_status = {
+                "ok": False,
+                "message": f"Read failed: {exc}",
+                "checked_at": _utcnow_iso(),
+            }
+            base_stats["db_status"] = dict(self._db_status)
+        return base_stats
 
     def export_conversation(self, session_id, format="markdown"):
         """Export a conversation as markdown or JSON."""

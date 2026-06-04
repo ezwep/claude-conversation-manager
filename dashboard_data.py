@@ -347,12 +347,57 @@ def _month_bounds(month_str: str) -> tuple[date, date]:
     return start, end
 
 
-def _resolve_range(range_key: str, month: str | None) -> tuple[date, date, str]:
+def _earliest_indexed_day(
+    conn: sqlite3.Connection,
+    project_path: str | None,
+) -> date | None:
+    """Return the earliest assistant-message day within the project scope."""
+    where = ["m.role = 'assistant'", "m.timestamp IS NOT NULL"]
+    params: list = []
+    if project_path and project_path != "all":
+        where.append("(c.project_path = ? OR c.project_path LIKE ?)")
+        params.extend([project_path, f"{project_path}/%"])
+
+    row = conn.execute(
+        f"""
+        SELECT MIN(date(m.timestamp)) AS first_day
+        FROM messages m
+        JOIN conversations c ON c.session_id = m.session_id
+        WHERE {' AND '.join(where)}
+        """,
+        params,
+    ).fetchone()
+    first_day = row["first_day"] if row else None
+    if not first_day:
+        return None
+    try:
+        return datetime.strptime(first_day, "%Y-%m-%d").date()
+    except ValueError:
+        return None
+
+
+def _resolve_range(
+    range_key: str,
+    month: str | None,
+    conn: sqlite3.Connection | None = None,
+    project_path: str | None = None,
+) -> tuple[date, date, str]:
     today = _utc_today()
     if range_key == "month":
         selected_month = month or today.strftime("%Y-%m")
         start, end = _month_bounds(selected_month)
         label = datetime.strptime(selected_month, "%Y-%m").strftime("%B %Y")
+        return start, end, label
+
+    if range_key == "all":
+        first_day: date | None = None
+        if conn is not None:
+            first_day = _earliest_indexed_day(conn, project_path)
+        # Floor: an empty window collapses to today so date math stays safe.
+        start = first_day or today
+        end = today + timedelta(days=1)
+        span_days = max((end - start).days, 1)
+        label = f"All time ({span_days} day{'s' if span_days != 1 else ''})"
         return start, end, label
 
     relative_days = {"7d": 7, "30d": 30, "90d": 90}.get(range_key, 30)
@@ -465,7 +510,12 @@ def get_dashboard_payload(
 ) -> dict:
     available_months = _available_months(conn, project_path)
     fallback_month = available_months[0] if available_months else _utc_today().strftime("%Y-%m")
-    start_day, end_day_exclusive, range_label = _resolve_range(range_key, month or fallback_month)
+    start_day, end_day_exclusive, range_label = _resolve_range(
+        range_key,
+        month or fallback_month,
+        conn=conn,
+        project_path=project_path,
+    )
     where_sql, base_params = _scope_sql(project_path, start_day, end_day_exclusive)
     range_days = max((end_day_exclusive - start_day).days, 1)
     activity_rollup = _estimate_activity_rollup(
