@@ -282,10 +282,31 @@ def parse_jsonl_file(filepath: str) -> dict | None:
     }
 
 
+def check_db_integrity(conn: sqlite3.Connection) -> tuple[bool, str]:
+    """Run PRAGMA integrity_check. Returns (ok, message)."""
+    try:
+        row = conn.execute("PRAGMA integrity_check").fetchone()
+    except sqlite3.DatabaseError as exc:
+        return False, f"integrity_check failed: {exc}"
+    if not row:
+        return False, "integrity_check returned no result"
+    result = row[0] if not isinstance(row, str) else row
+    if result == "ok":
+        return True, "ok"
+    return False, str(result)
+
+
 def init_db(db_path: str) -> sqlite3.Connection:
-    """Initialize SQLite database with schema."""
+    """Initialize SQLite database with schema.
+
+    WAL + synchronous=NORMAL are set on every open: WAL gives concurrent
+    read/write between the dashboard and the launchd indexer, and NORMAL
+    is the standard pairing for WAL — durable across crashes, just not
+    across power loss.
+    """
     conn = sqlite3.connect(db_path)
     conn.execute("PRAGMA journal_mode=WAL")
+    conn.execute("PRAGMA synchronous=NORMAL")
     conn.execute("PRAGMA foreign_keys=ON")
 
     conn.executescript("""
