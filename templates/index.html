@@ -149,6 +149,306 @@ select {
   background: rgba(6, 24, 69, 0.8);
 }
 
+.search-status {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 4px;
+  right: 4px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--text-dim);
+  background: rgba(6, 24, 69, 0.9);
+  border: 1px solid rgba(229, 246, 255, 0.12);
+  border-radius: 8px;
+  padding: 6px 10px;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.search-status.hidden {
+  display: none;
+}
+
+.search-status.error {
+  color: #ffd6cc;
+  border-color: rgba(244, 114, 91, 0.45);
+  background: rgba(118, 33, 22, 0.7);
+}
+
+.conversation-snippet {
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--text-muted);
+  background: rgba(249, 115, 22, 0.06);
+  border-left: 2px solid rgba(249, 115, 22, 0.5);
+  padding: 6px 10px;
+  border-radius: 6px;
+  margin: 6px 0 8px;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.conversation-snippet mark {
+  background: rgba(249, 115, 22, 0.35);
+  color: #fff8f0;
+  padding: 0 2px;
+  border-radius: 3px;
+}
+
+.conversation-match-kind {
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(249, 115, 22, 0.85);
+  margin-left: 6px;
+}
+
+/* ---- Project digest ---- */
+
+.subview-toggle {
+  display: inline-flex;
+  background: rgba(6, 24, 69, 0.55);
+  border: 1px solid rgba(229, 246, 255, 0.12);
+  border-radius: 999px;
+  padding: 3px;
+}
+
+.subview-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background var(--transition), color var(--transition);
+}
+
+.subview-btn:hover {
+  color: var(--text-bright);
+}
+
+.subview-btn.active {
+  background: linear-gradient(135deg, rgba(249, 115, 22, 0.22), rgba(217, 119, 87, 0.30));
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(249, 115, 22, 0.4);
+}
+
+.digest-hero {
+  position: relative;
+  margin-bottom: 18px;
+  padding: 18px 22px;
+  background:
+    radial-gradient(120% 220% at 0% 0%, rgba(249, 115, 22, 0.16) 0%, transparent 55%),
+    linear-gradient(180deg, rgba(229, 246, 255, 0.04) 0%, rgba(6, 24, 69, 0.55) 100%);
+  border: 1px solid rgba(229, 246, 255, 0.10);
+  border-radius: 18px;
+}
+
+.digest-trend-chip {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 600;
+  margin-bottom: 14px;
+  border: 1px solid rgba(229, 246, 255, 0.14);
+  background: rgba(229, 246, 255, 0.06);
+  color: var(--text-bright);
+}
+
+.digest-trend-chip.trend-picking-up {
+  background: rgba(74, 222, 128, 0.14);
+  border-color: rgba(74, 222, 128, 0.45);
+  color: #b9f6c8;
+}
+
+.digest-trend-chip.trend-winding-down {
+  background: rgba(244, 114, 91, 0.14);
+  border-color: rgba(244, 114, 91, 0.45);
+  color: #ffd6cc;
+}
+
+.digest-trend-chip.trend-steady {
+  background: rgba(125, 211, 252, 0.14);
+  border-color: rgba(125, 211, 252, 0.4);
+  color: #d6efff;
+}
+
+.digest-trend-chip.trend-new {
+  background: rgba(249, 115, 22, 0.18);
+  border-color: rgba(249, 115, 22, 0.45);
+  color: #ffe1cc;
+}
+
+.digest-trend-chip.trend-dormant {
+  background: rgba(148, 163, 184, 0.14);
+  border-color: rgba(148, 163, 184, 0.4);
+  color: #d3dbe6;
+}
+
+.digest-hero-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 14px 22px;
+}
+
+.digest-stat-value {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-bright);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.digest-stat-value.digest-stat-date {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.digest-stat-label {
+  margin-top: 4px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.digest-stat-delta {
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.digest-timeline {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 100px;
+  padding: 8px 0;
+}
+
+.digest-timeline-bar {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+}
+
+.digest-timeline-fill {
+  width: 100%;
+  background: linear-gradient(180deg, rgba(249, 115, 22, 0.85) 0%, rgba(249, 115, 22, 0.45) 100%);
+  border-radius: 2px 2px 0 0;
+  min-height: 0;
+  transition: background var(--transition);
+}
+
+.digest-timeline-bar:hover .digest-timeline-fill {
+  background: linear-gradient(180deg, rgba(249, 115, 22, 1) 0%, rgba(249, 115, 22, 0.6) 100%);
+}
+
+.digest-timeline-axis {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10.5px;
+  color: var(--text-dim);
+  margin-top: 4px;
+}
+
+.digest-topic-cloud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: baseline;
+  padding: 6px 0;
+}
+
+.digest-topic-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(229, 246, 255, 0.05);
+  border: 1px solid rgba(229, 246, 255, 0.12);
+  color: var(--text-bright);
+  line-height: 1.2;
+  transition: background var(--transition), border-color var(--transition);
+}
+
+.digest-topic-chip:hover {
+  background: rgba(249, 115, 22, 0.10);
+  border-color: rgba(249, 115, 22, 0.40);
+}
+
+.digest-topic-count {
+  font-size: 0.65rem;
+  color: var(--text-dim);
+}
+
+.digest-recent-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.digest-recent-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  padding: 10px 14px;
+  background: rgba(229, 246, 255, 0.03);
+  border: 1px solid rgba(229, 246, 255, 0.07);
+  border-radius: 12px;
+  color: var(--text-bright);
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--transition), border-color var(--transition), transform var(--transition);
+}
+
+.digest-recent-row:hover {
+  background: rgba(249, 115, 22, 0.06);
+  border-color: rgba(249, 115, 22, 0.35);
+  transform: translateY(-1px);
+}
+
+.digest-recent-main {
+  min-width: 0;
+  flex: 1;
+}
+
+.digest-recent-title {
+  font-size: 13px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.digest-recent-meta {
+  margin-top: 3px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.digest-recent-model {
+  flex-shrink: 0;
+  font-size: 11px;
+  color: var(--text-dim);
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(229, 246, 255, 0.05);
+  border: 1px solid rgba(229, 246, 255, 0.10);
+}
+
 .toolbar-select,
 .toolbar-btn {
   border: 1px solid rgba(229, 246, 255, 0.14);
@@ -809,6 +1109,74 @@ select {
   color: var(--text-muted);
 }
 
+.skill-breakdown-list {
+  display: grid;
+  gap: 10px;
+}
+
+.skill-row {
+  display: grid;
+  grid-template-columns: minmax(0, 220px) minmax(0, 1fr) minmax(0, 200px);
+  gap: 14px;
+  align-items: center;
+}
+
+.skill-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--text-bright);
+}
+
+.skill-name-muted {
+  color: var(--text-dim);
+  font-style: italic;
+  font-family: inherit;
+}
+
+.skill-bar-track {
+  height: 12px;
+  border-radius: 999px;
+  background: rgba(229, 246, 255, 0.07);
+  overflow: hidden;
+}
+
+.skill-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width var(--transition);
+}
+
+.skill-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  justify-content: flex-end;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.skill-cost {
+  font-weight: 600;
+  color: var(--text-bright);
+  min-width: 64px;
+  text-align: right;
+}
+
+.skill-share {
+  color: rgba(249, 115, 22, 0.85);
+  min-width: 42px;
+  text-align: right;
+}
+
+.skill-sessions {
+  color: var(--text-dim);
+  min-width: 64px;
+  text-align: right;
+}
+
 .heatmap-grid {
   display: grid;
   grid-template-columns: 54px repeat(24, minmax(16px, 1fr));
@@ -1170,6 +1538,63 @@ tbody tr:hover {
   font-size: 11px;
 }
 
+#statusDb.ok { color: rgba(74, 222, 128, 0.85); }
+#statusDb.error { color: #ffd6cc; }
+
+.db-status-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 16px;
+  background: linear-gradient(90deg, rgba(118, 33, 22, 0.85), rgba(166, 47, 30, 0.75));
+  border-top: 1px solid rgba(244, 114, 91, 0.45);
+  border-bottom: 1px solid rgba(244, 114, 91, 0.25);
+  color: #ffd6cc;
+  font-size: 12px;
+}
+
+.db-status-banner.hidden { display: none; }
+
+.db-status-message {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.db-status-icon {
+  font-size: 16px;
+  color: #ffae9b;
+}
+
+.db-status-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.db-status-btn {
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #ffe4dc;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 11px;
+  cursor: pointer;
+  transition: background var(--transition);
+}
+
+.db-status-btn:hover { background: rgba(0, 0, 0, 0.45); }
+
+.db-status-btn.primary {
+  background: rgba(249, 115, 22, 0.85);
+  border-color: rgba(249, 115, 22, 0.95);
+  color: #1a0a04;
+  font-weight: 600;
+}
+
+.db-status-btn.primary:hover { background: rgba(249, 115, 22, 1); }
+
 .statusbar-group {
   display: flex;
   align-items: center;
@@ -1254,10 +1679,12 @@ tbody tr:hover {
         <circle cx="11" cy="11" r="7"></circle>
         <path d="m20 20-3.5-3.5"></path>
       </svg>
-      <input class="search-input" id="searchInput" placeholder="Search titles, prompts, and message text">
+      <input class="search-input" id="searchInput" placeholder='Search — try "exact phrase", -exclude, or word*'>
+      <div class="search-status hidden" id="searchStatus"></div>
     </div>
 
     <select class="toolbar-select" id="sortSelect">
+      <option value="relevance">Best match</option>
       <option value="newest">Newest first</option>
       <option value="oldest">Oldest first</option>
       <option value="tokens">Most tokens</option>
@@ -1324,6 +1751,17 @@ tbody tr:hover {
     </aside>
   </div>
 
+  <div class="db-status-banner hidden" id="dbStatusBanner">
+    <div class="db-status-message">
+      <span class="db-status-icon">⚠</span>
+      <span id="dbStatusText"></span>
+    </div>
+    <div class="db-status-actions">
+      <button class="db-status-btn" id="dbStatusRecheckBtn">Recheck</button>
+      <button class="db-status-btn primary" id="dbStatusReindexBtn">Rebuild index</button>
+    </div>
+  </div>
+
   <div class="statusbar">
     <div class="statusbar-group">
       <span id="statusSessions">Loading sessions...</span>
@@ -1331,6 +1769,7 @@ tbody tr:hover {
       <span id="statusCost"></span>
     </div>
     <div class="statusbar-group">
+      <span id="statusDb"></span>
       <span id="statusLastIndexed"></span>
       <span id="statusTerminal"></span>
     </div>
@@ -1358,11 +1797,14 @@ const state = {
   selectedConversationId: null,
   selectedConversationDetail: null,
   searchQuery: '',
+  searchMeta: null,
   sort: 'newest',
   fileTree: null,
   filePanelOpen: false,
   selectedFilePath: null,
   view: 'dashboard',
+  mainSubView: 'digest',
+  projectDigest: null,
   searchTimer: null,
   dashboardRange: '30d',
   dashboardMonth: null,
@@ -1378,6 +1820,19 @@ function escHtml(value) {
     .replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;');
+}
+
+const SNIPPET_MARK_OPEN = 'MARK_OPEN';
+const SNIPPET_MARK_CLOSE = 'MARK_CLOSE';
+
+function sanitiseSnippetHtml(value) {
+  if (!value) return '';
+  const placeheld = String(value)
+    .replaceAll('<mark>', SNIPPET_MARK_OPEN)
+    .replaceAll('</mark>', SNIPPET_MARK_CLOSE);
+  return escHtml(placeheld)
+    .replaceAll(SNIPPET_MARK_OPEN, '<mark>')
+    .replaceAll(SNIPPET_MARK_CLOSE, '</mark>');
 }
 
 function formatDate(value) {
@@ -1448,10 +1903,10 @@ function loadUiState() {
     const saved = JSON.parse(raw);
     if (saved.sort === 'date') {
       state.sort = 'newest';
-    } else if (['newest', 'oldest', 'tokens', 'cost', 'messages', 'title'].includes(saved.sort)) {
+    } else if (['relevance', 'newest', 'oldest', 'tokens', 'cost', 'messages', 'title'].includes(saved.sort)) {
       state.sort = saved.sort;
     }
-    if (['7d', '30d', '90d', 'month'].includes(saved.dashboardRange)) {
+    if (['7d', '30d', '90d', 'all', 'month'].includes(saved.dashboardRange)) {
       state.dashboardRange = saved.dashboardRange;
     }
     if (typeof saved.dashboardMonth === 'string' || saved.dashboardMonth === null) {
@@ -1462,6 +1917,9 @@ function loadUiState() {
     }
     if (['newest', 'oldest'].includes(saved.transcriptOrder)) {
       state.transcriptOrder = saved.transcriptOrder;
+    }
+    if (['digest', 'overview'].includes(saved.mainSubView)) {
+      state.mainSubView = saved.mainSubView;
     }
     if (Array.isArray(saved.expandedProjectPaths)) {
       state.expandedProjectPaths = new Set(saved.expandedProjectPaths);
@@ -1480,6 +1938,7 @@ function persistUiState() {
       selectedProject: state.selectedProject,
       transcriptOrder: state.transcriptOrder,
       expandedProjectPaths: Array.from(state.expandedProjectPaths),
+      mainSubView: state.mainSubView,
     }));
   } catch (_error) {
     // Ignore storage failures in private browsing or locked-down environments.
@@ -1579,6 +2038,7 @@ async function init() {
     loadProjects(),
     loadConversations(),
     loadDashboard(),
+    loadProjectDigest(),
     updateStatusbar(),
   ]);
   renderMainPanel();
@@ -1596,6 +2056,8 @@ function bindEvents() {
   document.getElementById('filesBtn').addEventListener('click', toggleFilePanel);
   document.getElementById('closeFilesBtn').addEventListener('click', toggleFilePanel);
   document.getElementById('reindexBtn').addEventListener('click', reindexData);
+  document.getElementById('dbStatusRecheckBtn').addEventListener('click', recheckDbStatus);
+  document.getElementById('dbStatusReindexBtn').addEventListener('click', reindexData);
 
   document.getElementById('searchInput').addEventListener('input', (event) => {
     clearTimeout(state.searchTimer);
@@ -1637,7 +2099,7 @@ async function loadProjects() {
 }
 
 async function loadConversations() {
-  const conversations = await callApi(
+  const result = await callApi(
     'get_conversations',
     state.selectedProject,
     state.searchQuery || null,
@@ -1645,8 +2107,39 @@ async function loadConversations() {
     250,
     0
   );
-  state.conversations = Array.isArray(conversations) ? conversations : [];
+
+  let conversations = [];
+  let searchMeta = null;
+  if (Array.isArray(result)) {
+    conversations = result;
+  } else if (result && typeof result === 'object') {
+    conversations = Array.isArray(result.conversations) ? result.conversations : [];
+    searchMeta = result.search || null;
+  }
+  state.conversations = conversations;
+  state.searchMeta = searchMeta;
+  renderSearchStatus();
   renderConversationList();
+}
+
+function renderSearchStatus() {
+  const banner = document.getElementById('searchStatus');
+  if (!banner) return;
+  const meta = state.searchMeta;
+  if (!meta || !meta.active) {
+    banner.classList.add('hidden');
+    banner.textContent = '';
+    return;
+  }
+  banner.classList.remove('hidden');
+  if (meta.error) {
+    banner.classList.add('error');
+    banner.textContent = meta.error;
+    return;
+  }
+  banner.classList.remove('error');
+  const matches = typeof meta.matches === 'number' ? meta.matches : state.conversations.length;
+  banner.textContent = `${matches.toLocaleString()} matching session${matches === 1 ? '' : 's'} (sort: ${state.sort})`;
 }
 
 async function loadDashboard() {
@@ -1660,6 +2153,17 @@ async function loadDashboard() {
     state.dashboardMonth = state.dashboard.filters.month;
   }
   persistUiState();
+  if (state.view === 'dashboard') {
+    renderMainPanel();
+  }
+}
+
+async function loadProjectDigest() {
+  if (state.selectedProject === 'all') {
+    state.projectDigest = null;
+    return;
+  }
+  state.projectDigest = await callApi('get_project_digest', state.selectedProject);
   if (state.view === 'dashboard') {
     renderMainPanel();
   }
@@ -1686,6 +2190,26 @@ async function updateStatusbar() {
   document.getElementById('statusLastIndexed').textContent = `Last indexed: ${stats.last_indexed === 'never' ? 'never' : formatDateTime(stats.last_indexed)}`;
   document.getElementById('statusTerminal').textContent = `Resume terminal: ${terminal}`;
   document.getElementById('toolbarTitle').textContent = `Claude Code Session Dashboard · ${Number(stats.total_conversations || 0).toLocaleString()} sessions`;
+  renderDbStatus(stats.db_status || {ok: true, message: 'unknown'});
+}
+
+function renderDbStatus(status) {
+  const statusEl = document.getElementById('statusDb');
+  const banner = document.getElementById('dbStatusBanner');
+  const text = document.getElementById('dbStatusText');
+  if (!statusEl || !banner || !text) return;
+  if (status.ok) {
+    statusEl.className = 'ok';
+    statusEl.textContent = 'DB: ok';
+    banner.classList.add('hidden');
+    text.textContent = '';
+  } else {
+    statusEl.className = 'error';
+    statusEl.textContent = 'DB: corrupt';
+    banner.classList.remove('hidden');
+    const checked = status.checked_at ? ` (checked ${formatDateTime(status.checked_at)})` : '';
+    text.textContent = `Database integrity check failed: ${status.message || 'unknown error'}${checked}. Rebuild the index from your Claude Code sessions to fix.`;
+  }
 }
 
 function renderProjects() {
@@ -1701,11 +2225,15 @@ function renderProjects() {
       state.selectedConversationId = null;
       state.selectedConversationDetail = null;
       state.view = 'dashboard';
+      state.projectDigest = null;
       ensureExpandedForPath(state.selectedProject);
       persistUiState();
       renderProjects();
-      await loadConversations();
-      await loadDashboard();
+      await Promise.all([
+        loadConversations(),
+        loadDashboard(),
+        loadProjectDigest(),
+      ]);
       renderMainPanel();
     });
   });
@@ -1792,6 +2320,13 @@ function renderConversationList() {
     const activityDate = state.sort === 'oldest'
       ? (conversation.created_at || conversation.first_message)
       : (conversation.last_message_at || conversation.last_message);
+    const snippetHtml = sanitiseSnippetHtml(conversation.snippet_html);
+    const matchKindLabel = conversation.match_kind
+      ? `<span class="conversation-match-kind">${escHtml(conversation.match_kind)}</span>`
+      : '';
+    const snippetBlock = snippetHtml
+      ? `<div class="conversation-snippet">${snippetHtml}${matchKindLabel}</div>`
+      : '';
     return `
       <article class="conversation-card ${active}" data-session="${escHtml(conversation.session_id)}">
         <div class="conversation-topline">
@@ -1802,6 +2337,7 @@ function renderConversationList() {
           <div class="conversation-date">${escHtml(formatDate(activityDate))}</div>
         </div>
 
+        ${snippetBlock}
         <div class="conversation-preview-label">${escHtml(previewLabel)}</div>
         <div class="conversation-excerpt">${escHtml(previewText)}</div>
 
@@ -1850,6 +2386,14 @@ function renderConversationList() {
 function renderMainPanel() {
   if (state.view === 'detail' && state.selectedConversationDetail) {
     renderConversationDetail();
+    return;
+  }
+  if (
+    state.view === 'dashboard'
+    && state.selectedProject !== 'all'
+    && state.mainSubView === 'digest'
+  ) {
+    renderProjectDigest();
     return;
   }
   renderDashboard();
@@ -1905,6 +2449,7 @@ function renderDashboard() {
             <option value="7d" ${state.dashboardRange === '7d' ? 'selected' : ''}>Last 7 days</option>
             <option value="30d" ${state.dashboardRange === '30d' ? 'selected' : ''}>Last 30 days</option>
             <option value="90d" ${state.dashboardRange === '90d' ? 'selected' : ''}>Last 90 days</option>
+            <option value="all" ${state.dashboardRange === 'all' ? 'selected' : ''}>All time</option>
             <option value="month" ${state.dashboardRange === 'month' ? 'selected' : ''}>Specific month</option>
           </select>
         </div>
@@ -2010,6 +2555,29 @@ function renderDashboard() {
       </div>
 
       <div class="surface-card span-6">
+        <div class="section-heading">
+          <div>
+            <div class="section-title">Cumulative cost</div>
+            <div class="section-subtitle">Running spend through ${escHtml(filters.range_label || 'the selected range')}</div>
+          </div>
+          <div class="legend">
+            <span><strong>${formatMoney(dashboard.cumulative_cost?.[dashboard.cumulative_cost.length - 1]?.cost || 0)}</strong> total</span>
+          </div>
+        </div>
+        <div class="chart-shell">${renderCumulativeCost(dashboard.cumulative_cost || [])}</div>
+      </div>
+
+      <div class="surface-card span-12">
+        <div class="section-heading">
+          <div>
+            <div class="section-title">Cost by skill / slash-command</div>
+            <div class="section-subtitle">Where the spend went in ${escHtml(filters.range_label || 'the selected range')} (grouped by leading slash-command in the session title)</div>
+          </div>
+        </div>
+        ${renderSkillBreakdown(dashboard.skill_breakdown || [])}
+      </div>
+
+      <div class="surface-card span-12">
         <div class="section-heading">
           <div>
             <div class="section-title">Model usage over time</div>
@@ -2119,6 +2687,42 @@ function renderWeekdayActivity(rows) {
           <div class="bar-value">${formatDuration(row.seconds)}</div>
         </div>
       `).join('')}
+    </div>
+  `;
+}
+
+function renderCumulativeCost(points) {
+  if (!points.length) {
+    return '<div class="chart-caption">No spend recorded for this range.</div>';
+  }
+  return renderLineChart(points, 'cost', '#f4b942', formatMoney);
+}
+
+function renderSkillBreakdown(rows) {
+  if (!rows?.length) {
+    return '<div class="chart-caption">No skill spend in this range.</div>';
+  }
+  const maxCost = Math.max(...rows.map((row) => Number(row.cost || 0)), 1);
+  return `
+    <div class="skill-breakdown-list">
+      ${rows.map((row, index) => {
+        const widthPct = (Number(row.cost || 0) / maxCost) * 100;
+        const isInteractive = row.skill === '(interactive)';
+        const colour = isInteractive ? 'rgba(229, 246, 255, 0.32)' : modelColor(index);
+        return `
+          <div class="skill-row" title="${escHtml(row.tokens.toLocaleString())} tokens across ${row.sessions} session${row.sessions === 1 ? '' : 's'}">
+            <div class="skill-name${isInteractive ? ' skill-name-muted' : ''}">${escHtml(row.skill)}</div>
+            <div class="skill-bar-track">
+              <div class="skill-bar-fill" style="width:${widthPct.toFixed(1)}%; background:${colour}"></div>
+            </div>
+            <div class="skill-meta">
+              <span class="skill-cost">${formatMoney(row.cost)}</span>
+              <span class="skill-share">${row.percentage}%</span>
+              <span class="skill-sessions">${row.sessions} sess</span>
+            </div>
+          </div>
+        `;
+      }).join('')}
     </div>
   `;
 }
@@ -2297,6 +2901,210 @@ function renderSessionsTable(rows) {
           `).join('')}
         </tbody>
       </table>
+    </div>
+  `;
+}
+
+function renderProjectDigest() {
+  document.getElementById('overviewBtn').classList.add('active');
+  const digest = state.projectDigest;
+  const projectName = relativeProjectName(state.selectedProject);
+
+  const subviewToggle = `
+    <div class="subview-toggle">
+      <button class="subview-btn ${state.mainSubView === 'digest' ? 'active' : ''}" data-subview="digest">Digest</button>
+      <button class="subview-btn ${state.mainSubView === 'overview' ? 'active' : ''}" data-subview="overview">Usage overview</button>
+    </div>
+  `;
+
+  if (!digest) {
+    setMainHeader(`Project digest — ${projectName}`, 'Loading project activity…', subviewToggle);
+    document.getElementById('mainContent').innerHTML = renderLoadingState();
+    bindSubviewToggle();
+    return;
+  }
+
+  if (digest.unavailable) {
+    setMainHeader('Project digest', digest.reason || 'Not available', subviewToggle);
+    document.getElementById('mainContent').innerHTML = `
+      <div class="empty-state"><div class="empty-shell">
+        <div class="empty-title">No digest for this scope</div>
+        <div class="empty-copy">${escHtml(digest.reason || 'Select a single project to see a digest.')}</div>
+      </div></div>
+    `;
+    bindSubviewToggle();
+    return;
+  }
+
+  if (digest.empty) {
+    setMainHeader(`Project digest — ${projectName}`, 'No indexed sessions yet for this project.', subviewToggle);
+    document.getElementById('mainContent').innerHTML = `
+      <div class="empty-state"><div class="empty-shell">
+        <div class="empty-title">Nothing indexed here yet</div>
+        <div class="empty-copy">Once Claude Code records a session in this project, it will appear in this digest.</div>
+      </div></div>
+    `;
+    bindSubviewToggle();
+    return;
+  }
+
+  const summary = digest.summary || {};
+  const trend = summary.trend || 'steady';
+  const trendCopy = {
+    'picking up': 'More activity than the prior week',
+    'winding down': 'Less activity than the prior week',
+    'steady': 'Activity is steady week over week',
+    'new': 'New or single-session project',
+    'dormant': 'No activity in the last two weeks',
+  }[trend] || trend;
+
+  const firstSeen = summary.first_seen ? formatDate(summary.first_seen) : '—';
+  const lastSeen = summary.last_seen ? formatDate(summary.last_seen) : '—';
+
+  setMainHeader(
+    `Project digest — ${projectName}`,
+    `${trendCopy} · ${summary.total_sessions.toLocaleString()} sessions · ${summary.active_days.toLocaleString()} active days`,
+    subviewToggle,
+  );
+
+  document.getElementById('mainContent').innerHTML = `
+    <section class="digest-hero">
+      <div class="digest-trend-chip trend-${escHtml(trend.replace(/\s+/g, '-'))}">${escHtml(trend)}</div>
+      <div class="digest-hero-grid">
+        <div class="digest-stat">
+          <div class="digest-stat-value">${summary.total_sessions.toLocaleString()}</div>
+          <div class="digest-stat-label">Total sessions</div>
+        </div>
+        <div class="digest-stat">
+          <div class="digest-stat-value">${summary.sessions_last_7d.toLocaleString()}</div>
+          <div class="digest-stat-label">Sessions last 7 days</div>
+          <div class="digest-stat-delta">prev 7 days: ${summary.sessions_prev_7d.toLocaleString()}</div>
+        </div>
+        <div class="digest-stat">
+          <div class="digest-stat-value">${summary.active_days.toLocaleString()}</div>
+          <div class="digest-stat-label">Active days</div>
+        </div>
+        <div class="digest-stat">
+          <div class="digest-stat-value">${formatTokens(summary.total_tokens)}</div>
+          <div class="digest-stat-label">Total tokens</div>
+          <div class="digest-stat-delta">${formatMoney(summary.total_cost)}</div>
+        </div>
+        <div class="digest-stat">
+          <div class="digest-stat-value digest-stat-date">${escHtml(firstSeen)}</div>
+          <div class="digest-stat-label">First seen</div>
+        </div>
+        <div class="digest-stat">
+          <div class="digest-stat-value digest-stat-date">${escHtml(lastSeen)}</div>
+          <div class="digest-stat-label">Last seen</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-grid">
+      <div class="surface-card span-7">
+        <div class="surface-card-header">
+          <div class="surface-card-title">Activity timeline</div>
+          <div class="surface-card-subtitle">Sessions per day for the last ${digest.timeline.length} days</div>
+        </div>
+        ${renderDigestTimeline(digest.timeline)}
+      </div>
+      <div class="surface-card span-5">
+        <div class="surface-card-header">
+          <div class="surface-card-title">Dominant topics</div>
+          <div class="surface-card-subtitle">Keywords from titles &amp; excerpts (recent sessions)</div>
+        </div>
+        ${renderDigestTopics(digest.topics)}
+      </div>
+      <div class="surface-card span-12">
+        <div class="surface-card-header">
+          <div class="surface-card-title">Recently worked on</div>
+          <div class="surface-card-subtitle">Latest ${digest.recent_sessions.length} sessions in this project</div>
+        </div>
+        ${renderDigestRecent(digest.recent_sessions)}
+      </div>
+    </section>
+  `;
+
+  bindSubviewToggle();
+
+  document.querySelectorAll('[data-digest-session]').forEach((element) => {
+    element.addEventListener('click', () => {
+      loadConversationDetail(element.dataset.digestSession);
+    });
+  });
+}
+
+function bindSubviewToggle() {
+  document.querySelectorAll('.subview-btn').forEach((button) => {
+    button.addEventListener('click', () => {
+      const target = button.dataset.subview;
+      if (!target || target === state.mainSubView) return;
+      state.mainSubView = target;
+      persistUiState();
+      renderMainPanel();
+    });
+  });
+}
+
+function renderDigestTimeline(timeline) {
+  if (!timeline || !timeline.length) {
+    return '<div class="chart-caption">No timeline data.</div>';
+  }
+  const maxCount = timeline.reduce((max, point) => Math.max(max, point.session_count), 0);
+  if (maxCount === 0) {
+    return '<div class="chart-caption">No sessions in this window.</div>';
+  }
+  return `
+    <div class="digest-timeline">
+      ${timeline.map((point) => {
+        const heightPct = Math.max((point.session_count / maxCount) * 100, point.session_count > 0 ? 6 : 0);
+        const tooltip = `${formatDate(point.date)} — ${point.session_count} session${point.session_count === 1 ? '' : 's'}, ${formatTokens(point.tokens)} tokens`;
+        return `<div class="digest-timeline-bar" title="${escHtml(tooltip)}"><div class="digest-timeline-fill" style="height: ${heightPct.toFixed(1)}%"></div></div>`;
+      }).join('')}
+    </div>
+    <div class="digest-timeline-axis">
+      <span>${escHtml(formatDate(timeline[0].date))}</span>
+      <span>${escHtml(formatDate(timeline[timeline.length - 1].date))}</span>
+    </div>
+  `;
+}
+
+function renderDigestTopics(topics) {
+  if (!topics || !topics.length) {
+    return '<div class="chart-caption">Not enough text to extract topics yet.</div>';
+  }
+  const maxCount = topics.reduce((max, topic) => Math.max(max, topic.count), 1);
+  return `
+    <div class="digest-topic-cloud">
+      ${topics.map((topic) => {
+        const weight = topic.count / maxCount;
+        const fontSize = (0.85 + weight * 0.6).toFixed(2);
+        return `<span class="digest-topic-chip" style="font-size: ${fontSize}rem" title="${escHtml(topic.count + ' occurrences')}">${escHtml(topic.term)}<span class="digest-topic-count">${topic.count}</span></span>`;
+      }).join('')}
+    </div>
+  `;
+}
+
+function renderDigestRecent(sessions) {
+  if (!sessions || !sessions.length) {
+    return '<div class="chart-caption">No recent sessions.</div>';
+  }
+  return `
+    <div class="digest-recent-list">
+      ${sessions.map((session) => `
+        <button class="digest-recent-row" data-digest-session="${escHtml(session.session_id)}">
+          <div class="digest-recent-main">
+            <div class="digest-recent-title">${escHtml(session.title || '(untitled)')}</div>
+            <div class="digest-recent-meta">
+              ${escHtml(formatDate(session.last_message_at || session.updated_at))}
+              · ${Number(session.message_count || 0).toLocaleString()} msg
+              · ${formatTokens(session.total_tokens)} tok
+              · ${formatMoney(session.estimated_cost_usd)}
+            </div>
+          </div>
+          <div class="digest-recent-model">${escHtml(session.model_display || 'Unknown')}</div>
+        </button>
+      `).join('')}
     </div>
   `;
 }
@@ -2645,9 +3453,17 @@ async function reindexData() {
     loadProjects(),
     loadConversations(),
     loadDashboard(),
+    loadProjectDigest(),
     updateStatusbar(),
   ]);
   showToast('Index refreshed', 'success');
+}
+
+async function recheckDbStatus() {
+  showToast('Running integrity check...');
+  const status = await callApi('recheck_db_integrity');
+  renderDbStatus(status);
+  showToast(status.ok ? 'Database integrity: ok' : 'Integrity check failed', status.ok ? 'success' : '');
 }
 
 function showToast(message, variant = '') {

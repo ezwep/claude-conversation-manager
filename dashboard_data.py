@@ -6,7 +6,24 @@ Read-side dashboard and detail payload helpers.
 from __future__ import annotations
 
 import json
-from collections import defaultdict
+import re
+from collections import Counter, defaultdict
+
+_SKILL_RE = re.compile(r"/([\w-]+(?::[\w-]+)?)")
+
+
+def _extract_skill_key(title: str | None) -> str:
+    """Pull the first slash-command from a session title.
+
+    Returns the command (including the leading slash, e.g. ``/gsd-resume-work``)
+    or ``"(interactive)"`` for free-form prompts.
+    """
+    if not title:
+        return "(interactive)"
+    match = _SKILL_RE.search(title)
+    if not match:
+        return "(interactive)"
+    return f"/{match.group(1)}"
 from datetime import date, datetime, timedelta, timezone
 import sqlite3
 
@@ -20,6 +37,58 @@ from claude_models import (
 
 ACTIVE_GAP_CAP_SECONDS = 15 * 60
 SINGLE_MESSAGE_ACTIVE_SECONDS = 60
+
+# Used by _extract_topics() to filter out noise when ranking title/excerpt terms.
+# Mix of English + Dutch generic words and Claude-Code/dev jargon that adds no signal.
+TOPIC_STOPWORDS: frozenset[str] = frozenset({
+    # English generic
+    "the", "and", "for", "with", "from", "this", "that", "have", "has", "had",
+    "are", "was", "were", "been", "being", "but", "not", "you", "your", "yours",
+    "our", "ours", "their", "they", "them", "his", "her", "him", "she", "its",
+    "what", "when", "where", "which", "while", "after", "before", "into", "onto",
+    "than", "then", "there", "here", "about", "above", "below", "over", "under",
+    "some", "any", "all", "each", "every", "more", "most", "less", "much", "many",
+    "few", "lot", "very", "just", "also", "only", "still", "even", "ever", "never",
+    "can", "could", "would", "should", "may", "might", "must", "shall", "will",
+    "one", "two", "three", "out", "off", "yes", "now", "new", "old", "first",
+    "last", "next", "back", "good", "bad", "way", "thing", "things", "stuff",
+    "make", "made", "use", "used", "get", "got", "going", "go", "want", "need",
+    "see", "let", "ok", "okay", "etc", "via", "based", "like", "lot", "sure",
+    # Dutch generic
+    "een", "het", "deze", "die", "dat", "ook", "voor", "naar", "met", "zonder",
+    "want", "omdat", "doordat", "toen", "als", "dus", "echt", "even", "nog",
+    "kun", "kan", "kunt", "kunnen", "moet", "moeten", "moest", "wil", "willen",
+    "ben", "bent", "zijn", "was", "waren", "geweest", "hebben", "heb", "hebt",
+    "heeft", "had", "ik", "jij", "je", "we", "wij", "u", "hun", "hen", "ze",
+    "haar", "hem", "hier", "daar", "waar", "wat", "wie", "hoe", "waarom",
+    "maar", "wel", "niet", "geen", "iets", "niets", "alles", "iemand",
+    "alleen", "samen", "ergens", "nergens", "graag", "tot", "uit", "over",
+    "tegen", "tussen", "binnen", "buiten", "boven", "onder", "naast", "tussen",
+    "zoals", "wanneer", "altijd", "soms", "vaak", "nooit", "veel", "weinig",
+    "meer", "minder", "groot", "klein", "lang", "kort", "snel", "langzaam",
+    "goed", "slecht", "nieuwe", "nieuw", "oud", "oude", "ander", "andere",
+    "doet", "doe", "doen", "deed", "klaar", "echt", "best", "beste", "even",
+    "toch", "zelf", "zelfs", "weer", "nogmaals", "opnieuw", "graag", "misschien",
+    # Claude Code / dev jargon
+    "claude", "code", "session", "sessions", "conversation", "conversations",
+    "message", "messages", "chat", "user", "assistant", "model", "models",
+    "context", "prompt", "prompts", "tool", "tools", "agent", "agents", "task",
+    "tasks", "fix", "fixed", "fixes", "add", "added", "adding", "update", "updated",
+    "updating", "remove", "removed", "removing", "change", "changed", "changing",
+    "implement", "implementing", "implementation", "feature", "features",
+    "improve", "improved", "improvement", "support", "supports", "supported",
+    "create", "created", "creating", "creates", "test", "tests", "testing",
+    "tested", "build", "building", "built", "run", "running", "ran", "command",
+    "commands", "file", "files", "function", "functions", "class", "classes",
+    "method", "methods", "variable", "variables", "return", "returns", "value",
+    "values", "error", "errors", "issue", "issues", "bug", "bugs", "debug",
+    "ticket", "tickets", "project", "projects", "branch", "branches", "commit",
+    "commits", "pull", "merge", "push", "git", "repo", "repository", "review",
+    "reviewing", "reviewed", "config", "configuration", "setup", "set",
+    "check", "checking", "checked", "doing", "didn", "don", "isn", "aren",
+})
+
+_TOPIC_TOKEN_RE = re.compile(r"[a-zA-Z0-9À-ÿ]{3,}")
 
 
 def _utc_today() -> datetime.date:
@@ -294,12 +363,57 @@ def _month_bounds(month_str: str) -> tuple[date, date]:
     return start, end
 
 
-def _resolve_range(range_key: str, month: str | None) -> tuple[date, date, str]:
+def _earliest_indexed_day(
+    conn: sqlite3.Connection,
+    project_path: str | None,
+) -> date | None:
+    """Return the earliest assistant-message day within the project scope."""
+    where = ["m.role = 'assistant'", "m.timestamp IS NOT NULL"]
+    params: list = []
+    if project_path and project_path != "all":
+        where.append("(c.project_path = ? OR c.project_path LIKE ?)")
+        params.extend([project_path, f"{project_path}/%"])
+
+    row = conn.execute(
+        f"""
+        SELECT MIN(date(m.timestamp)) AS first_day
+        FROM messages m
+        JOIN conversations c ON c.session_id = m.session_id
+        WHERE {' AND '.join(where)}
+        """,
+        params,
+    ).fetchone()
+    first_day = row["first_day"] if row else None
+    if not first_day:
+        return None
+    try:
+        return datetime.strptime(first_day, "%Y-%m-%d").date()
+    except ValueError:
+        return None
+
+
+def _resolve_range(
+    range_key: str,
+    month: str | None,
+    conn: sqlite3.Connection | None = None,
+    project_path: str | None = None,
+) -> tuple[date, date, str]:
     today = _utc_today()
     if range_key == "month":
         selected_month = month or today.strftime("%Y-%m")
         start, end = _month_bounds(selected_month)
         label = datetime.strptime(selected_month, "%Y-%m").strftime("%B %Y")
+        return start, end, label
+
+    if range_key == "all":
+        first_day: date | None = None
+        if conn is not None:
+            first_day = _earliest_indexed_day(conn, project_path)
+        # Floor: an empty window collapses to today so date math stays safe.
+        start = first_day or today
+        end = today + timedelta(days=1)
+        span_days = max((end - start).days, 1)
+        label = f"All time ({span_days} day{'s' if span_days != 1 else ''})"
         return start, end, label
 
     relative_days = {"7d": 7, "30d": 30, "90d": 90}.get(range_key, 30)
@@ -412,7 +526,12 @@ def get_dashboard_payload(
 ) -> dict:
     available_months = _available_months(conn, project_path)
     fallback_month = available_months[0] if available_months else _utc_today().strftime("%Y-%m")
-    start_day, end_day_exclusive, range_label = _resolve_range(range_key, month or fallback_month)
+    start_day, end_day_exclusive, range_label = _resolve_range(
+        range_key,
+        month or fallback_month,
+        conn=conn,
+        project_path=project_path,
+    )
     where_sql, base_params = _scope_sql(project_path, start_day, end_day_exclusive)
     range_days = max((end_day_exclusive - start_day).days, 1)
     activity_rollup = _estimate_activity_rollup(
@@ -811,6 +930,294 @@ def get_dashboard_payload(
         "top_sessions": [_serialize_session_summary(row) for row in top_sessions],
         "recent_sessions": [_serialize_session_summary(row) for row in recent_sessions],
         "session_table": [_serialize_session_summary(row) for row in top_sessions],
+        "cumulative_cost": _build_cumulative_cost(daily),
+        "skill_breakdown": _build_skill_breakdown(
+            conn,
+            where_sql=where_sql,
+            base_params=base_params,
+            range_total_cost=float(overview["estimated_cost_usd"] or 0.0),
+        ),
+    }
+
+
+def _build_cumulative_cost(daily: list[dict]) -> list[dict]:
+    """Running total of daily cost across the dashboard range."""
+    running = 0.0
+    points: list[dict] = []
+    for entry in daily:
+        running += float(entry.get("cost") or 0.0)
+        points.append({
+            "date": entry.get("date"),
+            "cost": round(running, 4),
+            "delta": round(float(entry.get("cost") or 0.0), 4),
+        })
+    return points
+
+
+def _build_skill_breakdown(
+    conn: sqlite3.Connection,
+    where_sql: str,
+    base_params: list,
+    range_total_cost: float,
+    top: int = 12,
+) -> list[dict]:
+    """Group sessions by leading slash-command in their title, ranked by cost.
+
+    Pulls per-session totals once, classifies in Python, returns the ranked
+    list with cost / token / session-count rollups plus a percentage of the
+    range total so the frontend can render shares without re-computing.
+    """
+    rows = conn.execute(
+        f"""
+        SELECT
+            c.title,
+            COALESCE(SUM(m.token_count), 0) AS tokens,
+            COALESCE(SUM(m.estimated_cost_usd), 0) AS cost
+        FROM messages m
+        JOIN conversations c ON c.session_id = m.session_id
+        WHERE {where_sql}
+        GROUP BY c.session_id, c.title
+        """,
+        base_params,
+    ).fetchall()
+
+    buckets: dict[str, dict[str, float]] = {}
+    for row in rows:
+        key = _extract_skill_key(row["title"])
+        bucket = buckets.setdefault(
+            key,
+            {"skill": key, "cost": 0.0, "tokens": 0, "sessions": 0},
+        )
+        bucket["cost"] += float(row["cost"] or 0.0)
+        bucket["tokens"] += int(row["tokens"] or 0)
+        bucket["sessions"] += 1
+
+    ranked = sorted(buckets.values(), key=lambda item: item["cost"], reverse=True)[:top]
+    denominator = range_total_cost if range_total_cost > 0 else 1.0
+    return [
+        {
+            "skill": entry["skill"],
+            "cost": round(entry["cost"], 2),
+            "tokens": int(entry["tokens"]),
+            "sessions": int(entry["sessions"]),
+            "percentage": round((entry["cost"] / denominator) * 100, 1),
+        }
+        for entry in ranked
+    ]
+
+
+def _extract_topics(
+    sessions: list[dict],
+    max_terms: int = 10,
+    max_sessions: int = 60,
+) -> list[dict]:
+    """Frequency-rank single-word terms from session titles and excerpts.
+
+    Caps input to the most-recent ``max_sessions`` sessions to bound cost.
+    Returns at most ``max_terms`` entries shaped as ``{term, count}``.
+    """
+    counts: Counter[str] = Counter()
+    for session in sessions[:max_sessions]:
+        for field in ("title", "excerpt"):
+            text = session.get(field) or ""
+            if not text:
+                continue
+            for token in _TOPIC_TOKEN_RE.findall(text.lower()):
+                if token in TOPIC_STOPWORDS or token.isdigit():
+                    continue
+                counts[token] += 1
+
+    ranked = counts.most_common(max_terms)
+    return [{"term": term, "count": count} for term, count in ranked]
+
+
+def _classify_trend(sessions_last_7d: int, sessions_prev_7d: int, total_sessions: int) -> str:
+    if total_sessions <= 1:
+        return "new"
+    if sessions_last_7d == 0 and sessions_prev_7d == 0:
+        return "dormant"
+    if sessions_last_7d == 0 and sessions_prev_7d > 0:
+        return "winding down"
+    if sessions_last_7d > sessions_prev_7d * 1.5:
+        return "picking up"
+    if sessions_prev_7d > sessions_last_7d * 1.5:
+        return "winding down"
+    return "steady"
+
+
+def _relative_project_name(project_path: str | None) -> str:
+    if not project_path:
+        return "Unknown project"
+    parts = [part for part in project_path.split("/") if part]
+    return "/".join(parts[-2:]) if parts else project_path
+
+
+def get_project_digest(
+    conn: sqlite3.Connection,
+    project_path: str | None,
+    recent_limit: int = 8,
+    timeline_days: int = 42,
+) -> dict:
+    """Heuristic per-project activity digest.
+
+    Sources data from the ``conversations`` table only (one row per session)
+    so this stays fast even on a multi-million-message index. Returns a
+    structured payload the frontend can render directly.
+
+    When ``project_path`` is missing, empty, or ``"all"`` returns a payload
+    with ``unavailable: True`` so callers can fall back to the usage
+    dashboard view.
+    """
+    generated_at = datetime.now(timezone.utc).isoformat()
+    if not project_path or project_path == "all":
+        return {
+            "project_path": project_path or "all",
+            "relative_name": "All projects",
+            "unavailable": True,
+            "reason": "Project digest is only available when a single project is selected.",
+            "generated_at": generated_at,
+        }
+
+    rows = conn.execute(
+        """
+        SELECT
+            c.session_id,
+            c.project_path,
+            c.title,
+            c.excerpt,
+            c.first_message,
+            c.last_message,
+            c.first_message AS created_at,
+            c.last_message AS updated_at,
+            c.last_message AS last_message_at,
+            c.message_count,
+            c.user_message_count,
+            c.total_tokens,
+            c.estimated_cost_usd,
+            c.primary_model,
+            c.model_count,
+            c.model_display,
+            c.cwd
+        FROM conversations c
+        WHERE (c.project_path = ? OR c.project_path LIKE ?)
+        ORDER BY COALESCE(c.last_message, c.first_message) DESC,
+                 c.first_message DESC
+        """,
+        [project_path, f"{project_path}/%"],
+    ).fetchall()
+
+    if not rows:
+        return {
+            "project_path": project_path,
+            "relative_name": _relative_project_name(project_path),
+            "unavailable": False,
+            "empty": True,
+            "reason": "No indexed sessions for this project yet.",
+            "summary": {
+                "total_sessions": 0,
+                "active_days": 0,
+                "total_tokens": 0,
+                "total_cost": 0.0,
+                "sessions_last_7d": 0,
+                "sessions_prev_7d": 0,
+                "trend": "new",
+            },
+            "timeline": [],
+            "topics": [],
+            "recent_sessions": [],
+            "generated_at": generated_at,
+        }
+
+    sessions = [dict(row) for row in rows]
+
+    today = _utc_today()
+    last_7_start = today - timedelta(days=6)
+    prev_7_start = today - timedelta(days=13)
+    prev_7_end = today - timedelta(days=7)
+
+    active_days_set: set[str] = set()
+    sessions_last_7d = 0
+    sessions_prev_7d = 0
+    total_tokens = 0
+    total_cost = 0.0
+    first_seen: str | None = None
+    last_seen: str | None = None
+
+    bucket_counts: dict[str, int] = defaultdict(int)
+    bucket_tokens: dict[str, int] = defaultdict(int)
+    bucket_cost: dict[str, float] = defaultdict(float)
+
+    timeline_cutoff = today - timedelta(days=timeline_days - 1)
+
+    for session in sessions:
+        anchor = session.get("last_message") or session.get("first_message")
+        anchor_dt = _parse_timestamp(anchor)
+        if anchor_dt is None:
+            continue
+        anchor_day = anchor_dt.date()
+        day_iso = anchor_day.isoformat()
+        active_days_set.add(day_iso)
+
+        tokens = int(session.get("total_tokens") or 0)
+        cost = float(session.get("estimated_cost_usd") or 0.0)
+        total_tokens += tokens
+        total_cost += cost
+
+        if first_seen is None or anchor < first_seen:
+            first_seen = anchor
+        if last_seen is None or anchor > last_seen:
+            last_seen = anchor
+
+        if anchor_day >= last_7_start:
+            sessions_last_7d += 1
+        elif prev_7_start <= anchor_day < prev_7_end:
+            sessions_prev_7d += 1
+
+        if anchor_day >= timeline_cutoff:
+            bucket_counts[day_iso] += 1
+            bucket_tokens[day_iso] += tokens
+            bucket_cost[day_iso] += cost
+
+    timeline: list[dict] = []
+    cursor = timeline_cutoff
+    while cursor <= today:
+        day_iso = cursor.isoformat()
+        timeline.append({
+            "date": day_iso,
+            "session_count": int(bucket_counts.get(day_iso, 0)),
+            "tokens": int(bucket_tokens.get(day_iso, 0)),
+            "cost": round(float(bucket_cost.get(day_iso, 0.0)), 4),
+        })
+        cursor += timedelta(days=1)
+
+    summary = {
+        "total_sessions": len(sessions),
+        "active_days": len(active_days_set),
+        "first_seen": first_seen,
+        "last_seen": last_seen,
+        "total_tokens": total_tokens,
+        "total_cost": round(total_cost, 2),
+        "sessions_last_7d": sessions_last_7d,
+        "sessions_prev_7d": sessions_prev_7d,
+        "trend": _classify_trend(sessions_last_7d, sessions_prev_7d, len(sessions)),
+    }
+
+    recent_sessions = [
+        _serialize_session_summary(session)
+        for session in sessions[:recent_limit]
+    ]
+    topics = _extract_topics(sessions)
+
+    return {
+        "project_path": project_path,
+        "relative_name": _relative_project_name(project_path),
+        "unavailable": False,
+        "empty": False,
+        "summary": summary,
+        "timeline": timeline,
+        "topics": topics,
+        "recent_sessions": recent_sessions,
+        "generated_at": generated_at,
     }
 
 
