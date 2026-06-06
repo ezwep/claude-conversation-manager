@@ -1109,6 +1109,74 @@ select {
   color: var(--text-muted);
 }
 
+.skill-breakdown-list {
+  display: grid;
+  gap: 10px;
+}
+
+.skill-row {
+  display: grid;
+  grid-template-columns: minmax(0, 220px) minmax(0, 1fr) minmax(0, 200px);
+  gap: 14px;
+  align-items: center;
+}
+
+.skill-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--text-bright);
+}
+
+.skill-name-muted {
+  color: var(--text-dim);
+  font-style: italic;
+  font-family: inherit;
+}
+
+.skill-bar-track {
+  height: 12px;
+  border-radius: 999px;
+  background: rgba(229, 246, 255, 0.07);
+  overflow: hidden;
+}
+
+.skill-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width var(--transition);
+}
+
+.skill-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  justify-content: flex-end;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.skill-cost {
+  font-weight: 600;
+  color: var(--text-bright);
+  min-width: 64px;
+  text-align: right;
+}
+
+.skill-share {
+  color: rgba(249, 115, 22, 0.85);
+  min-width: 42px;
+  text-align: right;
+}
+
+.skill-sessions {
+  color: var(--text-dim);
+  min-width: 64px;
+  text-align: right;
+}
+
 .heatmap-grid {
   display: grid;
   grid-template-columns: 54px repeat(24, minmax(16px, 1fr));
@@ -2489,6 +2557,29 @@ function renderDashboard() {
       <div class="surface-card span-6">
         <div class="section-heading">
           <div>
+            <div class="section-title">Cumulative cost</div>
+            <div class="section-subtitle">Running spend through ${escHtml(filters.range_label || 'the selected range')}</div>
+          </div>
+          <div class="legend">
+            <span><strong>${formatMoney(dashboard.cumulative_cost?.[dashboard.cumulative_cost.length - 1]?.cost || 0)}</strong> total</span>
+          </div>
+        </div>
+        <div class="chart-shell">${renderCumulativeCost(dashboard.cumulative_cost || [])}</div>
+      </div>
+
+      <div class="surface-card span-12">
+        <div class="section-heading">
+          <div>
+            <div class="section-title">Cost by skill / slash-command</div>
+            <div class="section-subtitle">Where the spend went in ${escHtml(filters.range_label || 'the selected range')} (grouped by leading slash-command in the session title)</div>
+          </div>
+        </div>
+        ${renderSkillBreakdown(dashboard.skill_breakdown || [])}
+      </div>
+
+      <div class="surface-card span-12">
+        <div class="section-heading">
+          <div>
             <div class="section-title">Model usage over time</div>
             <div class="section-subtitle">${escHtml(timelineSubtitle)}</div>
           </div>
@@ -2596,6 +2687,42 @@ function renderWeekdayActivity(rows) {
           <div class="bar-value">${formatDuration(row.seconds)}</div>
         </div>
       `).join('')}
+    </div>
+  `;
+}
+
+function renderCumulativeCost(points) {
+  if (!points.length) {
+    return '<div class="chart-caption">No spend recorded for this range.</div>';
+  }
+  return renderLineChart(points, 'cost', '#f4b942', formatMoney);
+}
+
+function renderSkillBreakdown(rows) {
+  if (!rows?.length) {
+    return '<div class="chart-caption">No skill spend in this range.</div>';
+  }
+  const maxCost = Math.max(...rows.map((row) => Number(row.cost || 0)), 1);
+  return `
+    <div class="skill-breakdown-list">
+      ${rows.map((row, index) => {
+        const widthPct = (Number(row.cost || 0) / maxCost) * 100;
+        const isInteractive = row.skill === '(interactive)';
+        const colour = isInteractive ? 'rgba(229, 246, 255, 0.32)' : modelColor(index);
+        return `
+          <div class="skill-row" title="${escHtml(row.tokens.toLocaleString())} tokens across ${row.sessions} session${row.sessions === 1 ? '' : 's'}">
+            <div class="skill-name${isInteractive ? ' skill-name-muted' : ''}">${escHtml(row.skill)}</div>
+            <div class="skill-bar-track">
+              <div class="skill-bar-fill" style="width:${widthPct.toFixed(1)}%; background:${colour}"></div>
+            </div>
+            <div class="skill-meta">
+              <span class="skill-cost">${formatMoney(row.cost)}</span>
+              <span class="skill-share">${row.percentage}%</span>
+              <span class="skill-sessions">${row.sessions} sess</span>
+            </div>
+          </div>
+        `;
+      }).join('')}
     </div>
   `;
 }

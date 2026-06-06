@@ -8,6 +8,22 @@ from __future__ import annotations
 import json
 import re
 from collections import Counter, defaultdict
+
+_SKILL_RE = re.compile(r"/([\w-]+(?::[\w-]+)?)")
+
+
+def _extract_skill_key(title: str | None) -> str:
+    """Pull the first slash-command from a session title.
+
+    Returns the command (including the leading slash, e.g. ``/gsd-resume-work``)
+    or ``"(interactive)"`` for free-form prompts.
+    """
+    if not title:
+        return "(interactive)"
+    match = _SKILL_RE.search(title)
+    if not match:
+        return "(interactive)"
+    return f"/{match.group(1)}"
 from datetime import date, datetime, timedelta, timezone
 import sqlite3
 
@@ -914,7 +930,80 @@ def get_dashboard_payload(
         "top_sessions": [_serialize_session_summary(row) for row in top_sessions],
         "recent_sessions": [_serialize_session_summary(row) for row in recent_sessions],
         "session_table": [_serialize_session_summary(row) for row in top_sessions],
+        "cumulative_cost": _build_cumulative_cost(daily),
+        "skill_breakdown": _build_skill_breakdown(
+            conn,
+            where_sql=where_sql,
+            base_params=base_params,
+            range_total_cost=float(overview["estimated_cost_usd"] or 0.0),
+        ),
     }
+
+
+def _build_cumulative_cost(daily: list[dict]) -> list[dict]:
+    """Running total of daily cost across the dashboard range."""
+    running = 0.0
+    points: list[dict] = []
+    for entry in daily:
+        running += float(entry.get("cost") or 0.0)
+        points.append({
+            "date": entry.get("date"),
+            "cost": round(running, 4),
+            "delta": round(float(entry.get("cost") or 0.0), 4),
+        })
+    return points
+
+
+def _build_skill_breakdown(
+    conn: sqlite3.Connection,
+    where_sql: str,
+    base_params: list,
+    range_total_cost: float,
+    top: int = 12,
+) -> list[dict]:
+    """Group sessions by leading slash-command in their title, ranked by cost.
+
+    Pulls per-session totals once, classifies in Python, returns the ranked
+    list with cost / token / session-count rollups plus a percentage of the
+    range total so the frontend can render shares without re-computing.
+    """
+    rows = conn.execute(
+        f"""
+        SELECT
+            c.title,
+            COALESCE(SUM(m.token_count), 0) AS tokens,
+            COALESCE(SUM(m.estimated_cost_usd), 0) AS cost
+        FROM messages m
+        JOIN conversations c ON c.session_id = m.session_id
+        WHERE {where_sql}
+        GROUP BY c.session_id, c.title
+        """,
+        base_params,
+    ).fetchall()
+
+    buckets: dict[str, dict[str, float]] = {}
+    for row in rows:
+        key = _extract_skill_key(row["title"])
+        bucket = buckets.setdefault(
+            key,
+            {"skill": key, "cost": 0.0, "tokens": 0, "sessions": 0},
+        )
+        bucket["cost"] += float(row["cost"] or 0.0)
+        bucket["tokens"] += int(row["tokens"] or 0)
+        bucket["sessions"] += 1
+
+    ranked = sorted(buckets.values(), key=lambda item: item["cost"], reverse=True)[:top]
+    denominator = range_total_cost if range_total_cost > 0 else 1.0
+    return [
+        {
+            "skill": entry["skill"],
+            "cost": round(entry["cost"], 2),
+            "tokens": int(entry["tokens"]),
+            "sessions": int(entry["sessions"]),
+            "percentage": round((entry["cost"] / denominator) * 100, 1),
+        }
+        for entry in ranked
+    ]
 
 
 def _extract_topics(
